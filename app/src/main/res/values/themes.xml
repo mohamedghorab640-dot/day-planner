@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.DayPlanner" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:windowLightStatusBar">true</item>
+    <!-- Dark teal window matching the web trial version design. -->
+    <style name="Theme.DayPlanner" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#0A2E2A</item>
+        <item name="android:statusBarColor">#0A2E2A</item>
+        <item name="android:navigationBarColor">#0A2E2A</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>

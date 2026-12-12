@@ -12,8 +12,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -25,6 +27,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mohamed.dayplanner.data.AppDatabase
+import com.mohamed.dayplanner.ui.DayColors
 import com.mohamed.dayplanner.ui.Theme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -83,7 +86,7 @@ class AlarmActivity : ComponentActivity() {
     private fun showUi(titleText: String, notesText: String) {
         setContent {
             Theme {
-                Surface(modifier = Modifier.fillMaxSize()) {
+                Surface(modifier = Modifier.fillMaxSize(), color = DayColors.Bg) {
                     AlarmScreen(
                         title = titleText,
                         notes = notesText,
@@ -154,42 +157,60 @@ fun AlarmScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .background(DayColors.Bg)
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Text(
             text = if (isPre) "⏳ تذكير مبكر — باقي $preMin دقائق" else "⏰ حان الميعاد الآن",
+            color = DayColors.Accent,
             fontSize = 24.sp,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(8.dp))
-        Text(text = timeNow, fontSize = 20.sp, color = MaterialTheme.colorScheme.secondary)
+        Text(text = timeNow, fontSize = 20.sp, color = DayColors.Muted)
         Spacer(modifier = Modifier.height(24.dp))
         Text(
             text = title,
+            color = DayColors.Cream,
             fontSize = 32.sp,
             textAlign = TextAlign.Center,
             lineHeight = 40.sp
         )
         if (notes.isNotBlank()) {
             Spacer(modifier = Modifier.height(12.dp))
-            Text(text = notes, fontSize = 18.sp, textAlign = TextAlign.Center)
+            Text(text = notes, color = DayColors.Muted, fontSize = 18.sp, textAlign = TextAlign.Center)
         }
         Spacer(modifier = Modifier.height(32.dp))
         Button(
             onClick = onDone,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(50.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = DayColors.Accent,
+                contentColor = DayColors.OnAccent
+            )
         ) { Text(text = "خلصتها", fontSize = 20.sp) }
         Spacer(modifier = Modifier.height(12.dp))
         OutlinedButton(
             onClick = onSnooze,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(50.dp),
+            colors = ButtonDefaults.outlinedButtonColors(
+                containerColor = DayColors.CardLight,
+                contentColor = DayColors.Cream
+            )
         ) { Text(text = "غفوة 10 دقايق", fontSize = 20.sp) }
         Spacer(modifier = Modifier.height(12.dp))
         OutlinedButton(
             onClick = onSpeakAgain,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(50.dp),
+            colors = ButtonDefaults.outlinedButtonColors(
+                containerColor = DayColors.CardLight,
+                contentColor = DayColors.Cream
+            )
         ) { Text(text = "انطق الاسم تاني", fontSize = 20.sp) }
     }
 }
