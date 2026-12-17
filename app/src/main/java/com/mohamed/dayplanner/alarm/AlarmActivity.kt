@@ -113,10 +113,14 @@ class AlarmActivity : ComponentActivity() {
         CoroutineScope(Dispatchers.IO).launch {
             val dao = AppDatabase.get(this@AlarmActivity).dayItemDao()
             val item = dao.getById(itemId)
-            if (item != null) {
+            if (item != null && !item.isRepeating()) {
                 dao.update(item.copy(isDone = true))
                 AlarmScheduler.cancel(this@AlarmActivity, item)
             }
+            // A repeating item stays alive: AlarmReceiver already booked
+            // its next occurrence when this alarm fired, so «خلصتها» here
+            // only stops the ringing. Ending the whole series is done
+            // from the list (خلصتها / حذف on the card).
             runOnUiThread { stopServiceAndFinish() }
         }
     }

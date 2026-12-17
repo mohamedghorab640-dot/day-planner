@@ -116,12 +116,29 @@ object AlarmScheduler {
         am.setAlarmClock(info, pendingIntent(context, item, kind, isPre, isSnooze))
     }
 
-    /** Schedule the start alarm and the optional advance reminder for [item]. */
+    /**
+     * Schedule the start alarm and the optional advance reminder for
+     * [item]. For a repeating item (كل يوم / كل أسبوع) the next future
+     * occurrence is scheduled, even when the stored first occurrence is
+     * already in the past. When «تنبيه المنبّه» is off, nothing is
+     * scheduled at all.
+     */
     fun schedule(context: Context, item: DayItem) {
-        if (item.isDone) return
-        scheduleOne(context, item, KIND_MAIN, item.startAtMillis, isPre = false, isSnooze = false)
-        val advanceAt = item.advanceMillis()
-        if (advanceAt != null) {
+        scheduleAfter(context, item, System.currentTimeMillis())
+    }
+
+    /**
+     * Like [schedule], but the occurrence must be after [afterMillis].
+     * AlarmReceiver calls this right after a repeating alarm fires, so
+     * the following occurrence is booked immediately and the repeat
+     * continues even if Mohamed just dismisses the alarm screen.
+     */
+    fun scheduleAfter(context: Context, item: DayItem, afterMillis: Long) {
+        if (item.isDone || !item.alarmEnabled) return
+        val occurrence = item.nextOccurrenceMillis(afterMillis) ?: return
+        scheduleOne(context, item, KIND_MAIN, occurrence, isPre = false, isSnooze = false)
+        if (item.remindBeforeMinutes > 0) {
+            val advanceAt = occurrence - item.remindBeforeMinutes * 60_000L
             scheduleOne(context, item, KIND_PRE, advanceAt, isPre = true, isSnooze = false)
         }
     }

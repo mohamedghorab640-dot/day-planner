@@ -1,6 +1,8 @@
 package com.mohamed.dayplanner.alarm
 
 import android.content.Context
+import android.media.AudioAttributes
+import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import java.util.Locale
 
@@ -34,6 +36,14 @@ class TtsHelper(context: Context) {
                         tts?.setLanguage(Locale.getDefault())
                     }
                 }
+                // Speak on the alarm stream, like the ringtone, so the
+                // voice is not lost when media volume is low or muted.
+                tts?.setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                        .build()
+                )
                 tts?.setSpeechRate(0.95f)
                 tts?.setPitch(1.0f)
                 ready = true
@@ -49,7 +59,13 @@ class TtsHelper(context: Context) {
             pendingText = text
             return
         }
-        tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "dayplanner-${System.currentTimeMillis()}")
+        val params = Bundle().apply {
+            putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f)
+        }
+        tts?.speak(
+            text, TextToSpeech.QUEUE_FLUSH, params,
+            "dayplanner-${System.currentTimeMillis()}"
+        )
     }
 
     fun stop() {
@@ -74,15 +90,14 @@ class TtsHelper(context: Context) {
                 .trim()
         }
 
-        /** "حان الآن ميعاد <title>" / pre-alarm phrase, from alarm extras. */
+        /**
+         * Only the appointment name Mohamed wrote — no fixed sentence
+         * around it, exactly as he asked («هيقول الاسم اللي إنت كتبته
+         * فقط»). Applies to the main alarm and the advance reminder.
+         */
         fun phraseFor(title: String, isPre: Boolean, preMin: Int): String {
             val clean = cleanForSpeech(title)
-            if (clean.isBlank()) return "حان الآن ميعاد التذكير"
-            return if (isPre) {
-                "تذكير مبكر: $clean بعد $preMin دقائق"
-            } else {
-                "حان الآن ميعاد $clean"
-            }
+            return clean.ifBlank { "تذكير" }
         }
     }
 }

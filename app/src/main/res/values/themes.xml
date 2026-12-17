@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Dark teal window matching the web trial version design. -->
+    <!-- Purple header / light lavender window matching the «مواعيدي» design. -->
     <style name="Theme.DayPlanner" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#0A2E2A</item>
-        <item name="android:statusBarColor">#0A2E2A</item>
-        <item name="android:navigationBarColor">#0A2E2A</item>
+        <item name="android:windowBackground">#2E1A7A</item>
+        <item name="android:statusBarColor">#2E1A7A</item>
+        <item name="android:navigationBarColor">#F4F2FB</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>

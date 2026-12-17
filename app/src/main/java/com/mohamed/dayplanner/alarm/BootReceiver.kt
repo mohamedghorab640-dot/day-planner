@@ -22,11 +22,10 @@ class BootReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val items = AppDatabase.get(appContext).dayItemDao().getAll()
-                val now = System.currentTimeMillis()
                 for (item in items) {
-                    if (!item.isDone && item.startAtMillis > now) {
-                        AlarmScheduler.schedule(appContext, item)
-                    }
+                    // schedule() skips done / alarm-off / past one-time
+                    // items and books the next repeating occurrence.
+                    AlarmScheduler.schedule(appContext, item)
                 }
             } catch (_: Exception) {
                 // Never crash the boot receiver; the next app launch reschedules.

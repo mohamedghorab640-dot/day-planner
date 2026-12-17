@@ -9,6 +9,10 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import com.mohamed.dayplanner.data.AppDatabase
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 /**
  * Fired by AlarmManager at the exact trigger time, even in Doze / sleep.
@@ -98,6 +102,30 @@ class AlarmReceiver : BroadcastReceiver() {
             context.startForegroundService(serviceIntent)
         } else {
             context.startService(serviceIntent)
+        }
+
+        // Repeating item (كل يوم / كل أسبوع): book the next occurrence
+        // right away, so the repeat survives dismissing this alarm.
+        // The database row is the source of truth — if the item was
+        // deleted, marked done, or its alarm toggle turned off, nothing
+        // more is scheduled.
+        if (!isPre && !isSnooze) {
+            val pendingResult = goAsync()
+            val appContext = context.applicationContext
+            val firedAt = System.currentTimeMillis()
+            CoroutineScope(Dispatchers.IO).launch {
+                try {
+                    val item = AppDatabase.get(appContext)
+                        .dayItemDao().getById(itemId)
+                    if (item != null && item.isRepeating()) {
+                        AlarmScheduler.scheduleAfter(appContext, item, firedAt)
+                    }
+                } catch (_: Exception) {
+                    // Next app launch / boot reschedules everything anyway.
+                } finally {
+                    pendingResult.finish()
+                }
+            }
         }
     }
 }

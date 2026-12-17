@@ -52,9 +52,12 @@ class AlarmService : Service() {
     private var currentTitle: String = ""
     private var currentPhrase: String = ""
 
+    /** «انطق اسم الموعد» toggle of the ringing item. */
+    private var speakEnabled: Boolean = true
+
     private val speakRunnable = object : Runnable {
         override fun run() {
-            if (currentPhrase.isNotBlank()) {
+            if (speakEnabled && currentPhrase.isNotBlank()) {
                 tts?.speak(currentPhrase)
             }
             handler.postDelayed(this, SPEAK_REPEAT_MS)
@@ -94,7 +97,7 @@ class AlarmService : Service() {
         scope.launch {
             val item = AppDatabase.get(this@AlarmService).dayItemDao().getById(itemId)
             if (generation.get() != myGeneration) return@launch
-            if (item == null || item.isDone) {
+            if (item == null || item.isDone || !item.alarmEnabled) {
                 handler.post {
                     if (generation.get() == myGeneration) {
                         stopRinging()
@@ -107,9 +110,18 @@ class AlarmService : Service() {
                 if (generation.get() != myGeneration) return@post
                 currentTitle = item.title
                 currentPhrase = TtsHelper.phraseFor(item.title, isPre, preMin)
+                speakEnabled = item.speakEnabled
                 tts?.shutdown()
                 tts = TtsHelper(this@AlarmService)
-                SoundHelper.play(SoundHelper.selectedKey(this@AlarmService))
+                // Device ringtone chosen in the form wins; when none was
+                // chosen (or it is no longer playable) fall back to the
+                // built-in tones, so the alarm is never silent by accident.
+                // صامت returns true on purpose: speech only.
+                val deviceTonePlaying =
+                    RingtoneHelper.playLoop(this@AlarmService, item.ringtoneUri)
+                if (!deviceTonePlaying) {
+                    SoundHelper.play(SoundHelper.selectedKey(this@AlarmService))
+                }
                 handler.removeCallbacks(speakRunnable)
                 handler.postDelayed(speakRunnable, FIRST_SPEAK_DELAY_MS)
             }
@@ -163,6 +175,7 @@ class AlarmService : Service() {
         generation.incrementAndGet()
         handler.removeCallbacks(speakRunnable)
         SoundHelper.stop()
+        RingtoneHelper.stop()
         tts?.stop()
         tts?.shutdown()
         tts = null

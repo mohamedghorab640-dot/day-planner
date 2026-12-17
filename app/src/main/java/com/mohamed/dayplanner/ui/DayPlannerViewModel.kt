@@ -36,7 +36,13 @@ class DayPlannerViewModel(application: Application) : AndroidViewModel(applicati
         minute: Int,
         isPm: Boolean,
         durationMinutes: Int,
-        remindBeforeMinutes: Int
+        remindBeforeMinutes: Int,
+        category: String = "شخصي",
+        repeatType: String = "مرة واحدة",
+        alarmEnabled: Boolean = true,
+        speakEnabled: Boolean = true,
+        ringtoneUri: String = "",
+        ringtoneName: String = ""
     ) {
         viewModelScope.launch {
             val existing = if (id == null) null else dao.getById(id)
@@ -55,7 +61,13 @@ class DayPlannerViewModel(application: Application) : AndroidViewModel(applicati
                 durationMinutes = durationMinutes,
                 remindBeforeMinutes = remindBeforeMinutes,
                 isDone = existing?.isDone ?: false,
-                createdAt = existing?.createdAt ?: System.currentTimeMillis()
+                createdAt = existing?.createdAt ?: System.currentTimeMillis(),
+                category = category,
+                repeatType = repeatType,
+                alarmEnabled = alarmEnabled,
+                speakEnabled = speakEnabled,
+                ringtoneUri = ringtoneUri,
+                ringtoneName = ringtoneName
             )
             val newId = dao.insert(item)
             val saved = item.copy(id = if (id == null) newId else id)
@@ -85,11 +97,12 @@ class DayPlannerViewModel(application: Application) : AndroidViewModel(applicati
 
     fun rescheduleAll() {
         viewModelScope.launch {
-            val now = System.currentTimeMillis()
+            // AlarmScheduler.schedule itself skips done items, items with
+            // the alarm toggle off, and one-time items already past —
+            // while still booking the next occurrence of repeating items
+            // whose first occurrence is long gone.
             for (item in dao.getAll()) {
-                if (!item.isDone && item.startAtMillis > now) {
-                    AlarmScheduler.schedule(appContext, item)
-                }
+                AlarmScheduler.schedule(appContext, item)
             }
         }
     }
