@@ -636,7 +636,7 @@ fun DayPlannerScreen(vm: DayPlannerViewModel) {
         true
     }
 
-    val today = DayItem.todayStartMillis(now)
+    val today = DayItem.startOfDay(now)
 
     // Header stats are always about today, whatever day is being viewed.
     val todayItems = items.filter { it.occursOn(today) }
